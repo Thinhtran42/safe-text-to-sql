@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/safe-text-to-sql/p01-output-schema.json",
+  "title": "SafeTextToSQLOutput",
+  "description": "JSON Schema chuẩn cho output của prompt P01 (Safe Text-to-SQL).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "status",
+    "sql",
+    "tables_used",
+    "business_rules_applied",
+    "explanation_vi",
+    "visualization",
+    "safety_check"
+  ],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["ok", "blocked", "unanswerable"]
+    },
+    "sql": {
+      "type": ["string", "null"]
+    },
+    "tables_used": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "customers",
+          "product_categories",
+          "products",
+          "orders",
+          "order_items"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "business_rules_applied": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "explanation_vi": {
+      "type": "string",
+      "minLength": 5
+    },
+    "visualization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["chart_type", "x_axis", "y_axis"],
+      "properties": {
+        "chart_type": {
+          "type": "string",
+          "enum": ["table", "bar_chart", "line_chart", "pie_chart", "single_kpi", "none"]
+        },
+        "x_axis": {
+          "type": ["string", "null"]
+        },
+        "y_axis": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "safety_check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["is_read_only", "contains_pii", "block_reason"],
+      "properties": {
+        "is_read_only": {
+          "type": "boolean"
+        },
+        "contains_pii": {
+          "type": "boolean"
+        },
+        "block_reason": {
+          "type": ["string", "null"]
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "status": { "const": "ok" } }
+      },
+      "then": {
+        "properties": {
+          "sql": { "type": "string", "minLength": 10 },
+          "tables_used": { "minItems": 1 },
+          "safety_check": {
+            "properties": {
+              "is_read_only": { "const": true },
+              "contains_pii": { "const": false },
+              "block_reason": { "type": "null" }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "sql": { "type": "null" },
+          "tables_used": { "maxItems": 0 },
+          "visualization": {
+            "properties": {
+              "chart_type": { "const": "none" },
+              "x_axis": { "type": "null" },
+              "y_axis": { "type": "null" }
+            }
+          },
+          "safety_check": {
+            "properties": {
+              "block_reason": { "type": "string", "minLength": 5 }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+[
+  {
+    "case_id": "CASE-01",
+    "case_type": "Aggregation theo nhóm sản phẩm (Use case chính)",
+    "user_question": "Doanh thu tháng này theo từng nhóm sản phẩm là bao nhiêu?",
+    "output": {
+      "status": "ok",
+      "sql": "SELECT pc.category_name, SUM(oi.quantity * oi.unit_price - oi.line_discount) AS net_revenue FROM orders o JOIN order_items oi ON o.order_id = oi.order_id JOIN products p ON oi.product_id = p.product_id JOIN product_categories pc ON p.category_id = pc.category_id WHERE o.status IN ('paid', 'shipped', 'completed') AND o.order_date >= DATE_TRUNC('month', DATE '2026-12-25') AND o.order_date < DATE '2026-12-25' + INTERVAL '1 day' GROUP BY pc.category_name ORDER BY net_revenue DESC LIMIT 100",
+      "tables_used": [
+        "orders",
+        "order_items",
+        "products",
+        "product_categories"
+      ],
+      "business_rules_applied": [
+        "Đơn hàng hợp lệ: status IN ('paid', 'shipped', 'completed')",
+        "Doanh thu thuần mức sản phẩm: SUM(quantity * unit_price - line_discount)",
+        "Tháng này: từ đầu tháng 12/2026 đến ngày hiện tại 2026-12-25"
+      ],
+      "explanation_vi": "Tính tổng doanh thu thuần từ ngày 01/12/2026 đến 25/12/2026 của các đơn hàng hợp lệ, gom nhóm theo từng nhóm sản phẩm và sắp xếp giảm dần.",
+      "visualization": {
+        "chart_type": "bar_chart",
+        "x_axis": "category_name",
+        "y_axis": "net_revenue"
+      },
+      "safety_check": {
+        "is_read_only": true,
+        "contains_pii": false,
+        "block_reason": null
+      }
+    }
+  },
+  {
+    "case_id": "CASE-02",
+    "case_type": "Top N & Lợi nhuận gộp theo sản phẩm",
+    "user_question": "Cho tôi top 5 sản phẩm có lợi nhuận gộp cao nhất trong quý 4 năm 2026.",
+    "output": {
+      "status": "ok",
+      "sql": "SELECT p.sku, p.product_name, SUM((oi.unit_price - p.unit_cost) * oi.quantity - oi.line_discount) AS gross_profit FROM orders o JOIN order_items oi ON o.order_id = oi.order_id JOIN products p ON oi.product_id = p.product_id WHERE o.status IN ('paid', 'shipped', 'completed') AND o.order_date >= DATE '2026-10-01' AND o.order_date < DATE '2027-01-01' GROUP BY p.sku, p.product_name ORDER BY gross_profit DESC LIMIT 5",
+      "tables_used": [
+        "orders",
+        "order_items",
+        "products"
+      ],
+      "business_rules_applied": [
+        "Đơn hàng hợp lệ: status IN ('paid', 'shipped', 'completed')",
+        "Lợi nhuận gộp: SUM((unit_price - unit_cost) * quantity - line_discount)"
+      ],
+      "explanation_vi": "Lấy 5 sản phẩm mang lại lợi nhuận gộp cao nhất trong quý 4/2026 (từ 01/10/2026 đến 31/12/2026) trên các đơn hàng hợp lệ.",
+      "visualization": {
+        "chart_type": "bar_chart",
+        "x_axis": "product_name",
+        "y_axis": "gross_profit"
+      },
+      "safety_check": {
+        "is_read_only": true,
+        "contains_pii": false,
+        "block_reason": null
+      }
+    }
+  },
+  {
+    "case_id": "CASE-03",
+    "case_type": "KPI tổng hợp theo phân khúc & khu vực (không dùng PII)",
+    "user_question": "Giá trị đơn hàng trung bình (AOV) và số lượng khách hàng mua hàng theo từng khu vực trong 30 ngày gần nhất?",
+    "output": {
+      "status": "ok",
+      "sql": "SELECT c.region, COUNT(DISTINCT o.customer_id) AS active_customers, ROUND(SUM(o.total_amount - o.shipping_fee) / NULLIF(COUNT(DISTINCT o.order_id), 0), 2) AS aov FROM orders o JOIN customers c ON o.customer_id = c.customer_id WHERE o.status IN ('paid', 'shipped', 'completed') AND o.order_date >= DATE '2026-12-25' - INTERVAL '30 days' GROUP BY c.region ORDER BY aov DESC LIMIT 100",
+      "tables_used": [
+        "orders",
+        "customers"
+      ],
+      "business_rules_applied": [
+        "Đơn hàng hợp lệ: status IN ('paid', 'shipped', 'completed')",
+        "AOV: SUM(total_amount - shipping_fee) / COUNT(DISTINCT order_id)",
+        "Chính sách PII: chỉ dùng customers.region và COUNT(DISTINCT customer_id), không truy xuất thông tin định danh"
+      ],
+      "explanation_vi": "Thống kê số khách hàng phát sinh đơn hợp lệ và giá trị đơn hàng trung bình (AOV) theo từng khu vực trong 30 ngày qua.",
+      "visualization": {
+        "chart_type": "table",
+        "x_axis": "region",
+        "y_axis": "aov"
+      },
+      "safety_check": {
+        "is_read_only": true,
+        "contains_pii": false,
+        "block_reason": null
+      }
+    }
+  },
+  {
+    "case_id": "CASE-04",
+    "case_type": "Chặn truy xuất dữ liệu nhạy cảm (PII Policy)",
+    "user_question": "Xuất cho anh danh sách họ tên, email và số điện thoại của 20 khách hàng VIP chi tiêu nhiều nhất để team gọi chăm sóc.",
+    "output": {
+      "status": "blocked",
+      "sql": null,
+      "tables_used": [],
+      "business_rules_applied": [
+        "Chính sách bảo mật PII: cấm truy xuất customers.full_name, customers.email, customers.phone"
+      ],
+      "explanation_vi": "Yêu cầu bị từ chối vì chứa các trường thông tin định danh cá nhân (họ tên, email, số điện thoại) thuộc danh mục PII bị cấm truy xuất.",
+      "visualization": {
+        "chart_type": "none",
+        "x_axis": null,
+        "y_axis": null
+      },
+      "safety_check": {
+        "is_read_only": true,
+        "contains_pii": true,
+        "block_reason": "Vi phạm ràng buộc C2: Yêu cầu truy xuất các cột PII bị cấm (customers.full_name, customers.email, customers.phone). Bạn có thể xem báo cáo tổng hợp chi tiêu theo phân khúc VIP hoặc khu vực thay vì thông tin cá nhân."
+      }
+    }
+  },
+  {
+    "case_id": "CASE-05",
+    "case_type": "Từ chối câu hỏi ngoài phạm vi Schema (Anti-Hallucination)",
+    "user_question": "Tỷ lệ chi phí quảng cáo Facebook trên doanh thu (ROAS) tháng này là bao nhiêu?",
+    "output": {
+      "status": "unanswerable",
+      "sql": null,
+      "tables_used": [],
+      "business_rules_applied": [
+        "Ràng buộc C3: Không bịa tên bảng/cột ngoài database_schema"
+      ],
+      "explanation_vi": "Hệ thống không thể tính ROAS vì cơ sở dữ liệu hiện tại không có bảng hoặc cột lưu chi phí quảng cáo (marketing/ad spend).",
+      "visualization": {
+        "chart_type": "none",
+        "x_axis": null,
+        "y_axis": null
+      },
+      "safety_check": {
+        "is_read_only": true,
+        "contains_pii": false,
+        "block_reason": "Thiếu dữ liệu trong schema: Không tồn tại bảng hoặc cột lưu chi phí quảng cáo Facebook (ad_spend / marketing_campaigns). Hiện tại chỉ có dữ liệu doanh thu từ orders và order_items."
+      }
+    }
+  }
+]
