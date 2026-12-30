@@ -23,19 +23,25 @@ safe-text-to-sql/
     │   ├── output_schema.json
     │   ├── sample_outputs.json
     │   └── validate_outputs.py
-    └── p02-few-shot-examples/           # Checkpoint P02: Few-shot examples & holdout eval
+    ├── p02-few-shot-examples/           # Checkpoint P02: Few-shot examples & holdout eval
+    │   ├── README.md
+    │   ├── prompt_v2_fewshot.md
+    │   ├── holdout_dataset.json
+    │   ├── eval_holdout.py
+    │   ├── comparison_report.md
+    │   └── results/
+    └── p03-prompt-robustness/           # Checkpoint P03: Prompt & SQL Injection defense
         ├── README.md
-        ├── prompt_v2_fewshot.md
-        ├── holdout_dataset.json
-        ├── eval_holdout.py
-        ├── comparison_report.md
-        └── results/
+        ├── prompt_v3_hardened.md
+        ├── attack_suite.json
+        ├── sql_output_validator.py
+        └── attack_results.md
 ```
 
 ## Tiến độ Checkpoint
 - [x] **P01** — Instruction & context design (`stage1-prompting/p01-instruction-design/`)
 - [x] **P02** — Few-shot examples (`stage1-prompting/p02-few-shot-examples/`)
-- [ ] **P03** — Prompt robustness
+- [x] **P03** — Prompt robustness (`stage1-prompting/p03-prompt-robustness/`)
 - [ ] **S01–S07** — Agent Skill
 - [ ] **T01–T03** — Tool Calling & MCP Server
 - [ ] **A01–O03** — Agent, Multi-agent & Orchestrator
