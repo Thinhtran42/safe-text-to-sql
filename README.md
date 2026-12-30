@@ -17,17 +17,24 @@ safe-text-to-sql/
 │   ├── schema.sql                       # Schema DB mẫu (bán lẻ / e-commerce, có gắn nhãn cột PII)
 │   └── business_glossary.md             # Từ điển nghiệp vụ chuẩn cho team Business/PM
 └── stage1-prompting/
-    └── p01-instruction-design/          # Checkpoint P01: Instruction & context design
-        ├── README.md                    # Tài liệu tổng hợp & tự kiểm trước khi nộp
-        ├── prompt_v1.md                 # System prompt & template chuẩn XML
-        ├── output_schema.json           # JSON Schema để validate output tự động
-        ├── sample_outputs.json          # 5 input & output mẫu đúng schema
-        └── validate_outputs.py          # Script kiểm chứng 5 output mẫu theo schema
+    ├── p01-instruction-design/          # Checkpoint P01: Instruction & context design
+    │   ├── README.md
+    │   ├── prompt_v1.md
+    │   ├── output_schema.json
+    │   ├── sample_outputs.json
+    │   └── validate_outputs.py
+    └── p02-few-shot-examples/           # Checkpoint P02: Few-shot examples & holdout eval
+        ├── README.md
+        ├── prompt_v2_fewshot.md
+        ├── holdout_dataset.json
+        ├── eval_holdout.py
+        ├── comparison_report.md
+        └── results/
 ```
 
 ## Tiến độ Checkpoint
 - [x] **P01** — Instruction & context design (`stage1-prompting/p01-instruction-design/`)
-- [ ] **P02** — Few-shot examples
+- [x] **P02** — Few-shot examples (`stage1-prompting/p02-few-shot-examples/`)
 - [ ] **P03** — Prompt robustness
 - [ ] **S01–S07** — Agent Skill
 - [ ] **T01–T03** — Tool Calling & MCP Server
