@@ -36,13 +36,26 @@ safe-text-to-sql/
         ├── attack_suite.json
         ├── sql_output_validator.py
         └── attack_results.md
+├── skills/
+│   └── safe-text-to-sql/                # Agent Skill chuẩn (S01, S04, S05, S06, S07)
+│       ├── SKILL.md
+│       ├── CHANGELOG.md
+│       ├── references/
+│       └── scripts/validate_and_guard.py
+└── stage1-skill/                        # Đánh giá trigger, baseline, feedback loop (S01–S07)
+    ├── README.md
+    ├── trigger_eval_dataset.json
+    ├── eval_skill.py
+    ├── trigger_and_safety_report.md
+    ├── feedback_loop_run_log.md
+    └── s01_invocation_evidence.md
 ```
 
 ## Tiến độ Checkpoint
 - [x] **P01** — Instruction & context design (`stage1-prompting/p01-instruction-design/`)
 - [x] **P02** — Few-shot examples (`stage1-prompting/p02-few-shot-examples/`)
 - [x] **P03** — Prompt robustness (`stage1-prompting/p03-prompt-robustness/`)
-- [ ] **S01–S07** — Agent Skill
+- [x] **S01, S03–S07** — Agent Skill (`skills/safe-text-to-sql/` & `stage1-skill/`)
 - [ ] **T01–T03** — Tool Calling & MCP Server
 - [ ] **A01–O03** — Agent, Multi-agent & Orchestrator
 - [ ] **W01–R02** — Workflow, Harness & RAG
