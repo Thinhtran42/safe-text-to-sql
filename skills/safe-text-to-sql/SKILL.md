@@ -5,11 +5,13 @@ description: >
   kèm JSON chuẩn hóa, gợi ý biểu đồ và kiểm chứng tự động chống PII / SQL Injection / Prompt Injection.
   Dùng khi người dùng hỏi số liệu doanh thu, đơn hàng, lợi nhuận, AOV, sản phẩm hoặc khách hàng tổng hợp từ database bán lẻ.
   KHÔNG dùng khi người dùng chỉ hỏi lý thuyết SQL/database chung, yêu cầu viết migration/DDL (CREATE/ALTER/DROP),
+  tối ưu hiệu năng truy vấn bằng EXPLAIN ANALYZE hoặc vận hành backup/restore DB (pg_dump),
   sửa code ứng dụng Python/JS không liên quan truy vấn số liệu, hoặc hỏi kiến thức tổng quát ngoài database.
 metadata:
   owner: Thinhtran42
-  version: 1.0.0
+  version: 1.1.0
   status: active
+  last_reviewed: 2026-12-31
   review_cycle: quarterly
   deprecation_policy: "Thông báo trước tối thiểu 30 ngày trong CHANGELOG.md trước khi ngừng hỗ trợ phiên bản cũ."
 ---

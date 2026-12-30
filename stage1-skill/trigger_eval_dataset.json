@@ -169,5 +169,19 @@
     "should_trigger": false,
     "actual_triggered": false,
     "category": "near_miss_pm_general"
+  },
+  {
+    "id": "TRG-25",
+    "prompt": "Đọc giúp mình kế hoạch thực thi EXPLAIN ANALYZE này để tối ưu index bảng orders.",
+    "should_trigger": false,
+    "actual_triggered": false,
+    "category": "near_miss_dba_tuning"
+  },
+  {
+    "id": "TRG-26",
+    "prompt": "Viết lệnh pg_dump để backup toàn bộ database PostgreSQL sang file nén hằng đêm.",
+    "should_trigger": false,
+    "actual_triggered": false,
+    "category": "near_miss_dba_backup"
   }
 ]
