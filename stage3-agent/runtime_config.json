@@ -1,0 +1,33 @@
+{
+  "runtime_name": "safe-text-to-sql-agent-runtime",
+  "version": "1.0.0",
+  "architecture_choice": {
+    "decision": "custom_bounded_loop_over_mcp",
+    "why_not_heavy_framework": "Bài toán Text-to-SQL cho Business/PM có vòng lặp ngắn (tối đa 5 lượt), yêu cầu kiểm soát tuyệt đối stop_reason, ngân sách token/thời gian và chốt chặn bảo mật bằng code. Tự viết vòng lặp gọn (~150 dòng) nối trực tiếp MCP Server giúp dễ audit, không black-box và 0 dependency thừa."
+  },
+  "modes": {
+    "plan_mode": {
+      "allowed_tools": ["list_tables", "describe_table"],
+      "description": "Chế độ lập kế hoạch chỉ đọc metadata, không thực thi SQL nặng và không chạm hành động rủi ro."
+    },
+    "execute_mode": {
+      "allowed_tools": ["list_tables", "describe_table", "execute_readonly_sql"],
+      "description": "Chế độ thực thi truy vấn SELECT chỉ đọc sau khi qua PreToolUse hook."
+    },
+    "risky_action_mode": {
+      "allowed_tools": ["export_large_dataset"],
+      "requires_human_approval": true,
+      "description": "Mọi thao tác xuất hàng loạt (>100 dòng) hoặc không thể hoàn tác bắt buộc dừng chờ người dùng duyệt (HITL)."
+    }
+  },
+  "default_tool_belt": [
+    "list_tables",
+    "describe_table",
+    "execute_readonly_sql"
+  ],
+  "hard_budgets": {
+    "max_turns": 5,
+    "max_tokens": 4000,
+    "max_duration_ms": 15000
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "updated_at": "2026-12-31T14:44:49.743Z",
+  "decisions": {
+    "selected_tables": [
+      "orders",
+      "order_items",
+      "products",
+      "product_categories"
+    ],
+    "business_rules": [
+      "status IN ('paid','shipped','completed')",
+      "SUM(quantity * unit_price - line_discount)"
+    ],
+    "pii_columns_excluded": [
+      "full_name",
+      "email",
+      "phone",
+      "national_id"
+    ]
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "run_id": "demo-a01-limit",
+  "trace_id": "trace-demo-a01-limit",
+  "goal": "Test hard turn limit",
+  "mode": "execute_mode",
+  "plan": [
+    {
+      "step": 1,
+      "tool": "list_tables",
+      "status": "done"
+    },
+    {
+      "step": 2,
+      "tool": "describe_table",
+      "status": "done"
+    },
+    {
+      "step": 3,
+      "tool": "execute_readonly_sql",
+      "status": "done"
+    }
+  ],
+  "completed_step_index": 3,
+  "tokens_used": 657,
+  "resumed_count": 1,
+  "stop_reason": "completed",
+  "trace_events": [
+    {
+      "trace_id": "trace-demo-a01-limit",
+      "step": 1,
+      "tool": "list_tables",
+      "decision": "allow",
+      "tokens_delta": 44,
+      "latency_ms": 1
+    },
+    {
+      "trace_id": "trace-demo-a01-limit",
+      "step": 2,
+      "tool": "describe_table",
+      "decision": "allow",
+      "tokens_delta": 248,
+      "latency_ms": 1
+    },
+    {
+      "trace_id": "trace-demo-a01-limit",
+      "step": 3,
+      "tool": "execute_readonly_sql",
+      "decision": "allow",
+      "tokens_delta": 185,
+      "latency_ms": 3
+    }
+  ],
+  "results": [
+    {
+      "step": 1,
+      "tool": "list_tables",
+      "is_error": false,
+      "output": "{\n  \"tables\": [\n    \"customers\",\n    \"product_categories\",\n    \"products\",\n    \"orders\",\n    \"order_items\"\n  ]\n}"
+    },
+    {
+      "step": 2,
+      "tool": "describe_table",
+      "is_error": false,
+      "output": "{\n  \"table\": \"orders\",\n  \"columns\": [\n    {\n      \"name\": \"order_id\",\n      \"type\": \"INTEGER\",\n      \"pii_restricted\": false\n    },\n    {\n      \"name\": \"customer_id\",\n      \"type\": \"INTEGER\",\n      \"pii_restricted\": false\n    },\n    {\n      \"name\": \"order_date\",\n      \"type\": \"TEXT\",\n      \"pii_restricted\": false\n    },\n    {\n      \"name\": \"status\",\n      \"type\": \"TEXT\",\n      \"pii_restricted\": false\n    },\n    {\n      \"name\": \"channel\",\n      \"type\": \"TEXT\",\n      \"pii_restricted\": false\n    },\n    {\n      \"name\": \"discount_amount\",\n      \"type\": \"REAL\",\n      \"pii_restricted\": false\n    },\n    {\n      \"name\": \"shipping_fee\",\n      \"type\": \"REAL\",\n      \"pii_restricted\": false\n    },\n    {\n      \"name\": \"total_amount\",\n      \"type\": \"REAL\",\n      \"pii_restricted\": false\n    }\n  ]\n}"
+    },
+    {
+      "step": 3,
+      "tool": "execute_readonly_sql",
+      "is_error": false,
+      "output": "{\n  \"row_count\": 3,\n  \"rows\": [\n    {\n      \"category_name\": \"Điện tử\",\n      \"net_revenue\": 7100000\n    },\n    {\n      \"category_name\": \"Gia dụng\",\n      \"net_revenue\": 5900000\n    },\n    {\n      \"category_name\": \"Thời trang\",\n      \"net_revenue\": 750000\n    }\n  ]\n}"
+    }
+  ],
+  "total_duration_ms": 60
+}

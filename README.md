@@ -55,6 +55,15 @@ safe-text-to-sql/
 │   ├── mcp-server/
 │   ├── tests/
 │   └── docs/
+└── stage3-agent/                        # Stage 3: Agent Loop, Hooks, Compactor, Subagents & Eval (A01–A08)
+    ├── README.md
+    ├── runtime_config.json
+    ├── agent_loop.mjs
+    ├── guardrails_hooks.mjs
+    ├── context_compactor.mjs
+    ├── subagents.mjs
+    ├── eval_agent.mjs
+    └── docs/
 ```
 
 ## Tiến độ Checkpoint
@@ -63,6 +72,7 @@ safe-text-to-sql/
 - [x] **P03** — Prompt robustness (`stage1-prompting/p03-prompt-robustness/`)
 - [x] **S01, S03–S07** — Agent Skill (`skills/safe-text-to-sql/` & `stage1-skill/`)
 - [x] **T01–T03** — Tool Calling & MCP Server (`stage2-tool-mcp/`)
-- [ ] **A01–O03** — Agent, Multi-agent & Orchestrator
+- [x] **A01–A08** — Agent Loop, Hooks, Compactor, Subagents & Eval (`stage3-agent/`)
+- [ ] **M01–O03** — Multi-agent & Orchestrator
 - [ ] **W01–R02** — Workflow, Harness & RAG
 - [ ] **Mock Project** — End-to-end local app & Demo

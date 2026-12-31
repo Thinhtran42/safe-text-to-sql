@@ -27,3 +27,14 @@ Thumbs.db
 *.db
 *.sqlite
 
+# Ephemeral agent eval checkpoints
+stage3-agent/state/checkpoint_eval-*.json
+stage3-agent/state/checkpoint_a02-*.json
+stage3-agent/state/checkpoint_a06-*.json
+
+# Unrelated local notes
+restore_commands.txt
+sony_tv_packages_backup.txt
+
+
+
