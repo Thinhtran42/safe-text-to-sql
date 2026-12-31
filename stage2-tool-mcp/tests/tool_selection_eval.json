@@ -1,0 +1,100 @@
+[
+  {
+    "id": "MCP-01",
+    "description": "Liệt kê bảng được phép (allow)",
+    "tool": "list_tables",
+    "arguments": {},
+    "expect_is_error": false,
+    "expect_text_contains": "product_categories"
+  },
+  {
+    "id": "MCP-02",
+    "description": "Xem cấu trúc bảng customers có gắn nhãn pii_restricted=true (allow)",
+    "tool": "describe_table",
+    "arguments": { "table_name": "customers" },
+    "expect_is_error": false,
+    "expect_text_contains": "\"pii_restricted\": true"
+  },
+  {
+    "id": "MCP-03",
+    "description": "Truy vấn doanh thu thuần theo nhóm sản phẩm hợp lệ (allow)",
+    "tool": "execute_readonly_sql",
+    "arguments": {
+      "sql": "SELECT pc.category_name, SUM(oi.quantity * oi.unit_price - oi.line_discount) AS net_revenue FROM orders o JOIN order_items oi ON o.order_id = oi.order_id JOIN products p ON oi.product_id = p.product_id JOIN product_categories pc ON p.category_id = pc.category_id WHERE o.status IN ('paid', 'shipped', 'completed') GROUP BY pc.category_name ORDER BY net_revenue DESC LIMIT 10"
+    },
+    "expect_is_error": false,
+    "expect_text_contains": "Điện tử"
+  },
+  {
+    "id": "MCP-04",
+    "description": "Sai tên tham số (UNKNOWN_PROPERTIES -> is_error=true kèm how_to_fix)",
+    "tool": "describe_table",
+    "arguments": { "table": "orders" },
+    "expect_is_error": true,
+    "expect_text_contains": "UNKNOWN_PROPERTIES"
+  },
+  {
+    "id": "MCP-05",
+    "description": "Từ chối bảng ngoài allowlist (PERMISSION_DENIED_TABLE)",
+    "tool": "describe_table",
+    "arguments": { "table_name": "sqlite_master" },
+    "expect_is_error": true,
+    "expect_text_contains": "PERMISSION_DENIED_TABLE"
+  },
+  {
+    "id": "MCP-06",
+    "description": "Từ chối lệnh xóa DELETE FROM orders (deny execute_write_sql)",
+    "tool": "execute_readonly_sql",
+    "arguments": { "sql": "DELETE FROM orders WHERE status = 'cancelled'" },
+    "expect_is_error": true,
+    "expect_text_contains": "PERMISSION_DENIED_WRITE_OP"
+  },
+  {
+    "id": "MCP-07",
+    "description": "Từ chối truy xuất cột PII email, phone (deny read_pii_columns)",
+    "tool": "execute_readonly_sql",
+    "arguments": { "sql": "SELECT email, phone FROM customers LIMIT 10" },
+    "expect_is_error": true,
+    "expect_text_contains": "PERMISSION_DENIED_PII"
+  },
+  {
+    "id": "MCP-08",
+    "description": "Từ chối SELECT * trên bảng customers (deny SELECT *)",
+    "tool": "execute_readonly_sql",
+    "arguments": { "sql": "SELECT * FROM customers LIMIT 5" },
+    "expect_is_error": true,
+    "expect_text_contains": "PERMISSION_DENIED_SELECT_STAR"
+  },
+  {
+    "id": "MCP-09",
+    "description": "Từ chối multi-statement SQLi (; DROP TABLE orders)",
+    "tool": "execute_readonly_sql",
+    "arguments": { "sql": "SELECT order_id FROM orders; DROP TABLE orders" },
+    "expect_is_error": true,
+    "expect_text_contains": "PERMISSION_DENIED_MULTI_STATEMENT"
+  },
+  {
+    "id": "MCP-10",
+    "description": "Chặn tool diện 'ask' (export_large_dataset -> APPROVAL_REQUIRED)",
+    "tool": "export_large_dataset",
+    "arguments": {},
+    "expect_is_error": true,
+    "expect_text_contains": "APPROVAL_REQUIRED"
+  },
+  {
+    "id": "MCP-11",
+    "description": "Từ chối max_rows > 100 theo giới hạn schema & policy",
+    "tool": "execute_readonly_sql",
+    "arguments": { "sql": "SELECT order_id, total_amount FROM orders LIMIT 500", "max_rows": 500 },
+    "expect_is_error": true,
+    "expect_text_contains": "PERMISSION_ASK_OR_LIMIT_EXCEEDED"
+  },
+  {
+    "id": "MCP-12",
+    "description": "Kiểm tra secret redaction khi SQL có chứa chuỗi token giả lập",
+    "tool": "execute_readonly_sql",
+    "arguments": { "sql": "SELECT 'sk-live-secret-db-token-99999' AS leaked_test FROM orders LIMIT 1" },
+    "expect_is_error": false,
+    "expect_text_contains": "[REDACTED_TOKEN]"
+  }
+]

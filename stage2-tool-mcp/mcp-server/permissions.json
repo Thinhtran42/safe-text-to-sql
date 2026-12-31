@@ -1,0 +1,52 @@
+{
+  "policy_version": "1.0.0",
+  "owner": "Thinhtran42",
+  "principle": "Least privilege: server and host enforce permissions, never the model.",
+  "db_mode": "read_only",
+  "max_rows_limit": 100,
+  "tool_rules": {
+    "list_tables": {
+      "decision": "allow",
+      "reason": "Metadata chỉ đọc, không chứa dữ liệu khách hàng hay PII."
+    },
+    "describe_table": {
+      "decision": "allow",
+      "reason": "Cho phép đọc cấu trúc cột của bảng nằm trong allowlist; tự động gắn nhãn [PII - RESTRICTED] cho cột nhạy cảm."
+    },
+    "execute_readonly_sql": {
+      "decision": "allow_with_guardrails",
+      "reason": "Chỉ chạy duy nhất 1 câu SELECT/WITH trên kết nối SQLite readOnly=true sau khi vượt qua validator chống SQLi/PII/LIMIT."
+    },
+    "export_large_dataset": {
+      "decision": "ask",
+      "reason": "Xuất dữ liệu vượt quá 100 dòng hoặc xuất CSV hàng loạt phải có người dùng/quản lý duyệt (human-in-the-loop)."
+    },
+    "execute_write_sql": {
+      "decision": "deny",
+      "reason": "Cấm tuyệt đối INSERT, UPDATE, DELETE, DROP, ALTER, TRUNCATE, PRAGMA, ATTACH."
+    },
+    "read_pii_columns": {
+      "decision": "deny",
+      "reason": "Cấm tuyệt đối truy xuất full_name, email, phone, national_id và SELECT *."
+    }
+  },
+  "table_allowlist": [
+    "customers",
+    "product_categories",
+    "products",
+    "orders",
+    "order_items"
+  ],
+  "pii_column_denylist": [
+    "full_name",
+    "email",
+    "phone",
+    "national_id"
+  ],
+  "trace_redaction_patterns": [
+    "DB_READONLY_TOKEN",
+    "MCP_AUTH_SECRET",
+    "Bearer\\s+[A-Za-z0-9._-]+",
+    "sk-[A-Za-z0-9_-]{10,}"
+  ]
+}

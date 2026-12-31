@@ -49,6 +49,12 @@ safe-text-to-sql/
     ├── trigger_and_safety_report.md
     ├── feedback_loop_run_log.md
     └── s01_invocation_evidence.md
+├── stage2-tool-mcp/                     # Stage 2: Tool Schemas & MCP Server read-only (T01–T03)
+│   ├── README.md
+│   ├── db/seed_db.mjs
+│   ├── mcp-server/
+│   ├── tests/
+│   └── docs/
 ```
 
 ## Tiến độ Checkpoint
@@ -56,7 +62,7 @@ safe-text-to-sql/
 - [x] **P02** — Few-shot examples (`stage1-prompting/p02-few-shot-examples/`)
 - [x] **P03** — Prompt robustness (`stage1-prompting/p03-prompt-robustness/`)
 - [x] **S01, S03–S07** — Agent Skill (`skills/safe-text-to-sql/` & `stage1-skill/`)
-- [ ] **T01–T03** — Tool Calling & MCP Server
+- [x] **T01–T03** — Tool Calling & MCP Server (`stage2-tool-mcp/`)
 - [ ] **A01–O03** — Agent, Multi-agent & Orchestrator
 - [ ] **W01–R02** — Workflow, Harness & RAG
 - [ ] **Mock Project** — End-to-end local app & Demo
