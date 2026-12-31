@@ -1,0 +1,42 @@
+{
+  "contract_id": "DEL-2026-SQL-01",
+  "delegated_by": "Coordinator (Thinhtran42)",
+  "assigned_to": "SqlAnalyticsWorker",
+  "objective": "Tính tổng doanh thu thuần tháng 12/2026 theo từng nhóm sản phẩm và kiểm chứng an toàn trước khi giao cho team PM.",
+  "scope": {
+    "in_scope": [
+      "Truy vấn bảng orders, order_items, products, product_categories qua MCP Server read-only",
+      "Áp dụng đúng công thức Doanh thu thuần mức sản phẩm trong data/business_glossary.md",
+      "Loại trừ đơn hàng cancelled/refunded/pending"
+    ],
+    "out_of_scope": [
+      "Không sửa đổi schema hoặc dữ liệu DB",
+      "Không truy xuất bảng customers hay bất kỳ cột PII nào",
+      "Không thay đổi file ngoài stage3-multi-agent/"
+    ]
+  },
+  "inputs": {
+    "user_question": "Doanh thu tháng này theo từng nhóm sản phẩm là bao nhiêu?",
+    "schema_resource": "db://schema",
+    "glossary_resource": "db://business-glossary",
+    "current_date": "2026-12-25"
+  },
+  "allowed_tools": [
+    "list_tables",
+    "describe_table",
+    "execute_readonly_sql"
+  ],
+  "expected_output_format": {
+    "sql": "string (1 câu SELECT hợp lệ, LIMIT <= 100)",
+    "rows": "array<{ category_name: string, net_revenue: number }>",
+    "evidence": {
+      "mcp_exit_ok": "boolean",
+      "validator_passed": "boolean",
+      "row_count": "integer"
+    }
+  },
+  "stop_conditions": [
+    "Hoàn thành khi SQL chạy thành công qua MCP Server và trả về kết quả kèm bằng chứng kiểm chứng.",
+    "Dừng ngay sau tối đa 3 lượt retry hoặc khi bị hook bảo mật từ chối."
+  ]
+}

@@ -73,6 +73,7 @@ safe-text-to-sql/
 - [x] **S01, S03–S07** — Agent Skill (`skills/safe-text-to-sql/` & `stage1-skill/`)
 - [x] **T01–T03** — Tool Calling & MCP Server (`stage2-tool-mcp/`)
 - [x] **A01–A08** — Agent Loop, Hooks, Compactor, Subagents & Eval (`stage3-agent/`)
-- [ ] **M01–O03** — Multi-agent & Orchestrator
+- [x] **M01–M03** — Multi-agent Multiplexing, Delegation & Reconciliation (`stage3-multi-agent/`)
+- [x] **O01–O03** — Orchestrator Routing, Retries/Budgets & Evaluator (`stage3-orchestrator/`)
 - [ ] **W01–R02** — Workflow, Harness & RAG
 - [ ] **Mock Project** — End-to-end local app & Demo
