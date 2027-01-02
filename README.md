@@ -75,5 +75,5 @@ safe-text-to-sql/
 - [x] **A01–A08** — Agent Loop, Hooks, Compactor, Subagents & Eval (`stage3-agent/`)
 - [x] **M01–M03** — Multi-agent Multiplexing, Delegation & Reconciliation (`stage3-multi-agent/`)
 - [x] **O01–O03** — Orchestrator Routing, Retries/Budgets & Evaluator (`stage3-orchestrator/`)
-- [ ] **W01–R02** — Workflow, Harness & RAG
-- [ ] **Mock Project** — End-to-end local app & Demo
+- [x] **W01–R02** — Workflow, Harness & RAG (`stage4-workflow-rag/`)
+- [x] **Mock Project** — End-to-end local app & Demo (`mock-project-app/` & `stage5-mock-project/`)

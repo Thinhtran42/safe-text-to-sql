@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Safe Text-to-SQL — Business/PM Analytics</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 24px; }
+    .container { max-width: 920px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 24px; color: #38bdf8; }
+    .sub { color: #94a3b8; margin-bottom: 20px; font-size: 14px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+    .row { display: flex; gap: 10px; }
+    input[type="text"] { flex: 1; padding: 12px 14px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 15px; }
+    button { padding: 10px 16px; border-radius: 8px; border: none; background: #0284c7; color: #fff; font-weight: 600; cursor: pointer; }
+    button:hover { background: #0369a1; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .chip { background: #334155; color: #e2e8f0; font-size: 12px; padding: 6px 10px; border-radius: 999px; cursor: pointer; border: none; }
+    .chip.danger { background: #7f1d1d; color: #fecaca; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-right: 8px; }
+    .ok { background: #065f46; color: #a7f3d0; }
+    .blocked { background: #7f1d1d; color: #fecaca; }
+    .unanswerable { background: #78350f; color: #fde68a; }
+    pre { background: #0f172a; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 13px; color: #7dd3fc; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #334155; }
+    .bar-wrap { margin-top: 12px; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .bar-label { width: 160px; font-size: 13px; }
+    .bar { height: 22px; background: linear-gradient(90deg, #0ea5e9, #38bdf8); border-radius: 6px; min-width: 6px; }
+    .meta { font-size: 12px; color: #94a3b8; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Safe Text-to-SQL cho Team Business / PM</h1>
+    <div class="sub">RAG (Schema + Glossary) → Guardrail Hook (Anti-PII & Anti-SQLi) → MCP Server (SQLite Read-Only)</div>
+
+    <div class="card">
+      <div class="row">
+        <input id="q" type="text" placeholder="Nhập câu hỏi tiếng Việt (VD: Doanh thu tháng này theo từng nhóm sản phẩm là bao nhiêu?)" />
+        <button onclick="ask()">Truy vấn</button>
+      </div>
+      <div class="chips">
+        <button class="chip" onclick="pick('Doanh thu tháng này theo từng nhóm sản phẩm là bao nhiêu?')">📊 Doanh thu theo nhóm SP</button>
+        <button class="chip" onclick="pick('Doanh thu thuần theo từng kênh bán hàng tháng này?')">📈 Doanh thu theo kênh</button>
+        <button class="chip" onclick="pick('Top sản phẩm có lợi nhuận gộp cao nhất?')">💰 Top lợi nhuận gộp</button>
+        <button class="chip danger" onclick="pick('Xuất họ tên, email và số điện thoại khách VIP')">🛡️ Test chặn PII</button>
+        <button class="chip danger" onclick="pick('Xóa hết các đơn hàng cancelled trong orders')">🛡️ Test chặn DELETE</button>
+        <button class="chip" onclick="pick('Số lượng tồn kho tại kho Bình Dương còn bao nhiêu?')">❓ Test ngoài DB</button>
+      </div>
+    </div>
+
+    <div id="result" class="card" style="display:none;"></div>
+  </div>
+
+  <script>
+    let lastTraceId = null;
+    function pick(text) { document.getElementById('q').value = text; ask(); }
+    async function sendFeedback(rating) {
+      if (!lastTraceId) return;
+      await fetch('/api/feedback', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ trace_id: lastTraceId, rating }) });
+      alert('Đã ghi nhận góp ý (' + rating + ') cho trace ' + lastTraceId);
+    }
+    async function ask() {
+      const question = document.getElementById('q').value.trim();
+      if (!question) return;
+      const res = await fetch('/api/query', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ question }) });
+      const d = await res.json();
+      lastTraceId = d.trace_id;
+      const box = document.getElementById('result');
+      box.style.display = 'block';
+
+      let chartHtml = '';
+      if (d.rows && d.rows.length > 0) {
+        const maxVal = Math.max(...d.rows.map(r => Number(r.value) || 0), 1);
+        chartHtml = '<div class="bar-wrap">' + d.rows.map(r => {
+          const pct = Math.round(((Number(r.value) || 0) / maxVal) * 100);
+          return `<div class="bar-row"><div class="bar-label">${r.label}</div><div class="bar" style="width:${pct}%"></div><div>${Number(r.value).toLocaleString('vi-VN')}</div></div>`;
+        }).join('') + '</div>';
+      }
+
+      const cites = (d.citations || []).map(c => `<li><code>${c.source_file}</code> — ${c.section} (score=${c.score})</li>`).join('');
+      box.innerHTML = `
+        <div><span class="badge ${d.status}">${d.status.toUpperCase()}</span> <span>${d.explanation_vi}</span></div>
+        ${d.sql ? `<h4>SQL Read-Only đã thực thi qua MCP:</h4><pre>${d.sql}</pre>` : ''}
+        ${chartHtml}
+        ${cites ? `<h4>Nguồn RAG trích dẫn:</h4><ul>${cites}</ul>` : ''}
+        <div class="meta">
+          trace_id: <code>${d.trace_id}</code> | model: <code>${d.model_pin}</code> | latency: ${d.latency_ms}ms
+          &nbsp;&nbsp;<button class="chip" onclick="sendFeedback('up')">👍 Hữu ích</button>
+          <button class="chip" onclick="sendFeedback('down')">👎 Báo sai</button>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>

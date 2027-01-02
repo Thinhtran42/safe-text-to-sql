@@ -36,5 +36,9 @@ stage3-agent/state/checkpoint_a06-*.json
 restore_commands.txt
 sony_tv_packages_backup.txt
 
+# Runtime request logs
+mock-project-app/logs/
+
+
 
 
